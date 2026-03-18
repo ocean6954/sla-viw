@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slack History Viewer</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #1a1d21; color: #d1d2d3; }
+    .container { max-width: 800px; margin: 0 auto; padding: 24px; }
+    h1 { color: #fff; margin-bottom: 24px; }
+    .channel-list { list-style: none; }
+    .channel-list li { padding: 12px 16px; border-bottom: 1px solid #2c2d30; cursor: pointer; }
+    .channel-list li:hover { background: #222529; }
+    .message { padding: 8px 16px; border-bottom: 1px solid #2c2d30; }
+    .message .user { font-weight: bold; color: #fff; display: inline-flex; align-items: center; gap: 6px; }
+    .message .user img { width: 24px; height: 24px; border-radius: 4px; }
+    .message .time { color: #616061; font-size: 12px; margin-left: 8px; }
+    .back-btn { background: none; border: 1px solid #616061; color: #d1d2d3; padding: 8px 16px; cursor: pointer; margin-bottom: 16px; border-radius: 4px; }
+    .back-btn:hover { background: #222529; }
+    #loading { display: none; color: #616061; padding: 16px; }
+    .error { background: #5c1e1e; color: #f5c6c6; padding: 12px 16px; border-radius: 6px; margin-bottom: 16px; }
+    .error button { background: none; border: 1px solid #f5c6c6; color: #f5c6c6; padding: 4px 12px; cursor: pointer; border-radius: 4px; margin-left: 12px; }
+    .thread-badge { color: #1d9bd1; font-size: 12px; cursor: pointer; margin-top: 4px; }
+    .thread-badge:hover { text-decoration: underline; }
+    .thread-panel { background: #222529; border-left: 3px solid #1d9bd1; margin: 4px 0 4px 24px; padding: 8px 12px; border-radius: 0 6px 6px 0; }
+    .thread-panel .message { padding: 4px 0; border-bottom: 1px solid #2c2d30; }
+    .thread-panel .message:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Slack History Viewer</h1>
+    <div id="loading">Loading...</div>
+    <div id="app"></div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
