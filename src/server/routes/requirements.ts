@@ -120,10 +120,10 @@ router.delete("/channels/:id", async (req, res) => {
   }
 });
 
-// チャンネルの要件定義書を取得
-router.get("/channels/:id/doc", async (req, res) => {
+// チャンネルの要件定義書を取得（チャンネル名で指定）
+router.get("/channels/:name/doc", async (req, res) => {
   try {
-    const doc = await loadRequirementDoc(req.params.id);
+    const doc = await loadRequirementDoc(req.params.name);
     if (!doc) {
       res.status(404).json({ error: "Requirement doc not found" });
       return;

@@ -115,7 +115,7 @@ export class ReactionHandler {
     const channelName = channel?.name ?? channelId;
 
     // 既存ドキュメントを読み込み（なければ新規作成）
-    let doc = await loadRequirementDoc(channelId);
+    let doc = await loadRequirementDoc(channelName);
     if (!doc) {
       doc = {
         channelId,
@@ -154,7 +154,15 @@ export class ReactionHandler {
     channelId: string,
     messageTs: string,
   ): Promise<void> {
-    const doc = await loadRequirementDoc(channelId);
+    const ws = getWorkspace(this.workspaceKey);
+    if (!ws) return;
+
+    const slack = getSlackClient(this.workspaceKey);
+    const channels = await slack.getChannels();
+    const channel = channels.find((ch) => ch.id === channelId);
+    const channelName = channel?.name ?? channelId;
+
+    const doc = await loadRequirementDoc(channelName);
     if (!doc) return;
 
     const before = doc.requirements.length;

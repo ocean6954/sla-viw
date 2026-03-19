@@ -132,12 +132,16 @@ ${messagesText}`;
   }));
 }
 
+function getChannelDir(channelName: string): string {
+  return join(REQUIREMENTS_DIR, channelName);
+}
+
 export async function loadRequirementDoc(
-  channelId: string
+  channelName: string
 ): Promise<RequirementDoc | null> {
   try {
     const raw = await readFile(
-      join(REQUIREMENTS_DIR, `${channelId}.json`),
+      join(getChannelDir(channelName), "requirements.json"),
       "utf-8"
     );
     return JSON.parse(raw);
@@ -146,12 +150,43 @@ export async function loadRequirementDoc(
   }
 }
 
+function generateMarkdown(doc: RequirementDoc): string {
+  const lines: string[] = [
+    `# ${doc.channelName}`,
+    "",
+  ];
+
+  const reqs = doc.requirements.filter((r) => r.requirementType === "y");
+  const discussions = doc.requirements.filter((r) => r.requirementType === "d");
+
+  if (reqs.length > 0) {
+    lines.push("## 仕様", "");
+    for (const r of reqs) {
+      lines.push(`- ${r.originalText.replace(/\n/g, " ")}`, `  - [Slack](${r.slackLink})`, "");
+    }
+  }
+
+  if (discussions.length > 0) {
+    lines.push("## 検討事項", "");
+    for (const r of discussions) {
+      lines.push(`- ${r.originalText.replace(/\n/g, " ")}`, `  - [Slack](${r.slackLink})`, "");
+    }
+  }
+
+  return lines.join("\n");
+}
+
 export async function saveRequirementDoc(
   doc: RequirementDoc
 ): Promise<void> {
-  await mkdir(REQUIREMENTS_DIR, { recursive: true });
+  const dir = getChannelDir(doc.channelName);
+  await mkdir(dir, { recursive: true });
   await writeFile(
-    join(REQUIREMENTS_DIR, `${doc.channelId}.json`),
+    join(dir, "requirements.json"),
     JSON.stringify(doc, null, 2)
+  );
+  await writeFile(
+    join(dir, "requirements.md"),
+    generateMarkdown(doc)
   );
 }
