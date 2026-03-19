@@ -69,16 +69,41 @@ export async function extractRequirements(
     .join("\n");
 
   const prompt = `以下はSlackチャンネル「#${channelName}」の会話ログです。
-この中から「要件」になりそうな箇所を抽出してください。
+この中から「要件」と「検討事項」を抽出してください。
 
-ルール:
-- 要件とは: 機能要望、仕様に関する決定事項、制約条件、ビジネスルール、依頼内容など
+## 分類基準
+
+### 要件（y）: システムの振る舞いや仕様に影響する情報
+抽出する:
+- 機能の追加・変更（「〜できるようにしたい」「〜に変更」「〜を追加」）
+- 仕様の確定情報（フォント指定、レイアウト仕様、表示ルール）
+- クライアントからの要求・質問の転送（「クライアントから〜」で始まる技術的依頼）
+- 機能の可否に関する質問（「〜は可能でしょうか？」）
+- 仕様変更の通知（「〜なくなりました」「〜に変更になりました」）
+
+### 検討事項（d）: 確定前だが技術判断に影響しうる情報
+抽出する:
+- 未確定の仕様検討（「〜する？しない？」「確認中」）
+- 数量・機材の方針（確定ではないが具体的な数字がある）
+- テストアップのURL・認証情報の共有
+
+### 要件でない（n）: 以下は抽出しない
+- PR・レビュー依頼、実装完了報告などの開発作業報告
+- MTG調整、議事録共有、スケジュール共有
+- 印刷依頼、バイク便、レンタカーなどの物理作業・手配
+- 資料・リンクのみの短文メッセージ（「資料」「memo」「議事録」）
+- 挨拶、お礼、進捗確認などの社交的やりとり
+- 見積書作成の依頼（開発仕様ではなく事務作業）
+- 機材の貸出管理、返却依頼
+- 本番環境のURL、認証情報、ドメイン共有
+
+## 出力ルール
 - 原文をそのまま抜き出してください（要約しない）
 - 各要件に対応するメッセージのts値を必ず含めてください
 - 要件がない場合は空配列を返してください
 
 出力は以下のJSON配列のみを返してください。説明文や\`\`\`は不要です:
-[{"originalText": "原文そのまま", "messageTs": "ts値"}]
+[{"originalText": "原文そのまま", "messageTs": "ts値", "type": "y" | "d"}]
 
 会話ログ:
 ${messagesText}`;
@@ -86,7 +111,7 @@ ${messagesText}`;
   const result = await callClaude(prompt);
 
   // JSONパース
-  let parsed: Array<{ originalText: string; messageTs: string }>;
+  let parsed: Array<{ originalText: string; messageTs: string; type?: "y" | "d" }>;
   try {
     // コードブロックが含まれている場合に対応
     const jsonStr = result.replace(/```json?\n?/g, "").replace(/```/g, "").trim();
@@ -103,6 +128,7 @@ ${messagesText}`;
     messageTs: item.messageTs,
     slackLink: buildSlackLink(teamDomain, channelId, item.messageTs),
     extractedAt: new Date().toISOString(),
+    requirementType: item.type ?? "y",
   }));
 }
 

@@ -16,6 +16,7 @@ const workspaces: WorkspaceConfig[] = [
     domain: "snsnap",
     botToken: process.env.SNSNAP_BOT_TOKEN || "",
     userToken: process.env.SNSNAP_USER_TOKEN || "",
+    socketToken: process.env.SNSNAP_SOCKET_TOKEN,
   },
   {
     key: "snsnap-dev",

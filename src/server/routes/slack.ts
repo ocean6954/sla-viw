@@ -8,14 +8,14 @@ const router = Router();
 
 const DATA_DIR = join(process.cwd(), "data");
 
-// デフォルトは裏（snsnap-dev）を使用
+// デフォルトは裏（snsnap-dev）、?ws=snsnap で本番に切替可能
 function getSlack(wsKey?: string) {
   return getSlackClient(wsKey || "snsnap-dev");
 }
-const slack = getSlack();
 
-router.get("/channels", async (_req, res) => {
+router.get("/channels", async (req, res) => {
   try {
+    const slack = getSlack(req.query.ws as string | undefined);
     const channels = await slack.getChannels();
     res.json(channels);
   } catch (error) {
@@ -25,6 +25,7 @@ router.get("/channels", async (_req, res) => {
 
 router.get("/channels/:id/history", async (req, res) => {
   try {
+    const slack = getSlack(req.query.ws as string | undefined);
     const { id } = req.params;
     const limit = Number(req.query.limit) || 100;
     // 日付フィルター: ISO文字列 → Slack timestamp (Unix秒)
@@ -73,6 +74,7 @@ router.get("/channels/:id/history", async (req, res) => {
 
 router.get("/channels/:id/threads/:threadTs", async (req, res) => {
   try {
+    const slack = getSlack(req.query.ws as string | undefined);
     const { id, threadTs } = req.params;
     const replies = await slack.getReplies(id, threadTs);
 

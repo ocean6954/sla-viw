@@ -39,6 +39,8 @@ export interface RegisteredChannel {
   lastProcessedTs?: string;
 }
 
+export type RequirementType = "y" | "d";
+
 export interface Requirement {
   id: string;
   channelId: string;
@@ -48,6 +50,7 @@ export interface Requirement {
   userId?: string;
   slackLink: string;
   extractedAt: string;
+  requirementType: RequirementType;
 }
 
 export interface RequirementDoc {
