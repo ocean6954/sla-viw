@@ -28,3 +28,31 @@ export interface ConversationHistory {
   users: Record<string, SlackUser>;
   fetchedAt: string;
 }
+
+// --- 要件抽出関連 ---
+
+export interface RegisteredChannel {
+  id: string;
+  name: string;
+  workspace: string;
+  registeredAt: string;
+  lastProcessedTs?: string;
+}
+
+export interface Requirement {
+  id: string;
+  channelId: string;
+  originalText: string;
+  messageTs: string;
+  threadTs?: string;
+  userId?: string;
+  slackLink: string;
+  extractedAt: string;
+}
+
+export interface RequirementDoc {
+  channelId: string;
+  channelName: string;
+  requirements: Requirement[];
+  updatedAt: string;
+}

@@ -45,19 +45,31 @@ export class SlackService {
   }
 
   async getChannels(): Promise<SlackChannel[]> {
-    const result = await this.userClient.conversations.list({
-      types: "public_channel,private_channel",
-      exclude_archived: true,
-    });
+    const allChannels: SlackChannel[] = [];
+    let cursor: string | undefined;
 
-    return (result.channels ?? [])
-      .filter((ch) => ch.is_member)
-      .map((ch) => ({
-        id: ch.id!,
-        name: ch.name!,
-        is_member: true,
-        num_members: ch.num_members,
-      }));
+    do {
+      const result = await this.userClient.conversations.list({
+        types: "public_channel",
+        exclude_archived: true,
+        limit: 200,
+        cursor,
+      });
+
+      const page = (result.channels ?? [])
+        .filter((ch) => ch.is_member)
+        .map((ch) => ({
+          id: ch.id!,
+          name: ch.name!,
+          is_member: true,
+          num_members: ch.num_members,
+        }));
+
+      allChannels.push(...page);
+      cursor = result.response_metadata?.next_cursor || undefined;
+    } while (cursor);
+
+    return allChannels;
   }
 
   async getHistory(

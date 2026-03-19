@@ -28,23 +28,83 @@ function formatTimestamp(ts) {
   return new Date(Number(ts) * 1000).toLocaleString("ja-JP");
 }
 
-async function showChannels() {
-  let channels;
-  try {
-    channels = await fetchJSON("/api/slack/channels");
-  } catch (e) {
-    showError(`チャンネル一覧の取得に失敗しました: ${e.message}`, showChannels);
-    return;
+const GROUP_RULES = [
+  { key: "report", prefix: "report_", label: "Report" },
+  { key: "pj", prefix: "pj_", label: "Project" },
+  { key: "notify", prefix: "notify", label: "Notify" },
+  { key: "rss", prefix: "rss-", label: "RSS" },
+  { key: "case", pattern: /^\d{4}_/, label: "Case" },
+];
+
+function getGroup(name) {
+  for (const rule of GROUP_RULES) {
+    if (rule.prefix && name.startsWith(rule.prefix)) return rule.key;
+    if (rule.pattern && rule.pattern.test(name)) return rule.key;
   }
+  return "other";
+}
+
+function getGroupLabel(key) {
+  const rule = GROUP_RULES.find((r) => r.key === key);
+  return rule ? rule.label : "Other";
+}
+
+let _allChannels = [];
+
+async function showChannels(filterGroup) {
+  if (_allChannels.length === 0) {
+    try {
+      _allChannels = await fetchJSON("/api/slack/channels");
+    } catch (e) {
+      showError(`チャンネル一覧の取得に失敗しました: ${e.message}`, showChannels);
+      return;
+    }
+  }
+
+  // グループ集計
+  const groupCounts = {};
+  _allChannels.forEach((ch) => {
+    const g = getGroup(ch.name);
+    groupCounts[g] = (groupCounts[g] || 0) + 1;
+  });
+
+  const filtered = filterGroup
+    ? _allChannels.filter((ch) => getGroup(ch.name) === filterGroup)
+    : _allChannels;
+
+  // グループごとにソート
+  const grouped = {};
+  filtered.forEach((ch) => {
+    const g = getGroup(ch.name);
+    if (!grouped[g]) grouped[g] = [];
+    grouped[g].push(ch);
+  });
+
+  const groupOrder = [...GROUP_RULES.map((r) => r.key), "other"];
+
   app.innerHTML = `
+    <div class="filter-bar">
+      <button class="filter-btn ${!filterGroup ? "active" : ""}" onclick="showChannels()">
+        All (${_allChannels.length})
+      </button>
+      ${groupOrder.filter((k) => groupCounts[k]).map((k) => `
+        <button class="filter-btn ${filterGroup === '${k}' ? 'active' : ''}"
+          onclick="showChannels('${k}')">
+          ${getGroupLabel(k)} (${groupCounts[k]})
+        </button>
+      `).join("")}
+    </div>
     <ul class="channel-list">
-      ${channels.map((ch) => `
-        <li onclick="showHistory('${ch.id}', '${ch.name}')">
-          # ${ch.name}
-          <span style="color:#616061; font-size:12px; margin-left:8px;">
-            ${ch.num_members ?? "?"} members
-          </span>
-        </li>
+      ${groupOrder.filter((k) => grouped[k]).map((k) => `
+        <div class="group-header">${getGroupLabel(k)}</div>
+        ${grouped[k].map((ch) => `
+          <li onclick="showHistory('${ch.id}', '${ch.name}')">
+            # ${ch.name}
+            <span style="color:#616061; font-size:12px; margin-left:8px;">
+              ${ch.num_members ?? "?"} members
+            </span>
+          </li>
+        `).join("")}
       `).join("")}
     </ul>
   `;

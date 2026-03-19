@@ -1,16 +1,18 @@
 import { Router } from "express";
-import { SlackService } from "../services/slackService.js";
+import { getSlackClient } from "../services/workspaceConfig.js";
 import { writeFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import type { ConversationHistory } from "../../types/index.js";
 
 const router = Router();
 
-const slack = new SlackService(
-  process.env.SLACK_BOT_TOKEN!,
-  process.env.SLACK_USER_TOKEN!
-);
 const DATA_DIR = join(process.cwd(), "data");
+
+// デフォルトは裏（snsnap-dev）を使用
+function getSlack(wsKey?: string) {
+  return getSlackClient(wsKey || "snsnap-dev");
+}
+const slack = getSlack();
 
 router.get("/channels", async (_req, res) => {
   try {

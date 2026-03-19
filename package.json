@@ -8,9 +8,11 @@
     "start": "node dist/server/index.js"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.79.0",
+    "@slack/socket-mode": "^2.0.6",
     "@slack/web-api": "^7.9.1",
-    "express": "^4.21.2",
-    "dotenv": "^16.4.7"
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
   },
   "devDependencies": {
     "@types/express": "^5.0.0",
